@@ -4,8 +4,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { SlidersHorizontal, SearchX, X, ChevronRight } from "lucide-react";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
-import { categories } from "@/mocks/data";
 import { allBrands, getCategory, searchProducts, tx, type SortKey } from "@/features/catalog";
+import { useCatalog } from "@/features/catalog-context";
 import { formatVND } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { ProductGrid, ProductCardSkeleton } from "./product-card";
@@ -45,7 +45,9 @@ function FilterPanel({ fixedCategory, f, set }: { fixedCategory?: string; f: Ret
   const t = useTranslations("listing");
   const tc = useTranslations("common");
   const locale = useLocale();
-  const brands = allBrands(f.category);
+  const cat = useCatalog();
+  const { categories } = cat;
+  const brands = allBrands(cat, f.category);
   const [min, setMin] = React.useState(f.minPrice?.toString() ?? "");
   const [max, setMax] = React.useState(f.maxPrice?.toString() ?? "");
   const group = "border-b border-border pb-5 mb-5 last:border-0 last:mb-0";
@@ -144,6 +146,7 @@ export function ListingView({ fixedCategory }: { fixedCategory?: string }) {
   const pathname = usePathname();
   const f = useFilters(fixedCategory);
   const [pending, startTransition] = React.useTransition();
+  const catalog = useCatalog();
 
   const set = (patch: Record<string, string | string[] | undefined>) => {
     const next = new URLSearchParams(f.sp.toString());
@@ -156,11 +159,11 @@ export function ListingView({ fixedCategory }: { fixedCategory?: string }) {
     startTransition(() => router.replace(`${pathname}?${next.toString()}`, { scroll: false }));
   };
 
-  const results = searchProducts(f);
+  const results = searchProducts(catalog, f);
   const pages = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
   const page = Math.min(f.page, pages);
   const shown = results.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-  const cat = f.category ? getCategory(f.category) : undefined;
+  const cat = f.category ? getCategory(catalog, f.category) : undefined;
 
   const chips: { label: string; clear: Record<string, undefined | string[]> }[] = [];
   if (f.q) chips.push({ label: `“${f.q}”`, clear: { q: undefined } });

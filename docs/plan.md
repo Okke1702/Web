@@ -544,7 +544,7 @@ Mọi lỗi kiểm tra đều báo **bằng ngôn ngữ đang chọn**, ngay dư
 - Kiểm tra: bấm thử từng màn hình theo danh sách trong `design/README.md`, trên máy tính và điện thoại.
 - Lưu ý cho các bước sau: **không dựng lại** các màn hình này — chỉ thay nguồn dữ liệu trong `src/features/` và `src/mocks/` bằng Supabase. Thanh “Chế độ xem thử” và kho tạm `src/features/demo-store.tsx` sẽ được gỡ ở Bước 4 (đăng nhập thật) và Bước 9–13.
 
-**Bước 3 — Database và dữ liệu mẫu**
+**Bước 3 — Database và dữ liệu mẫu** *(đã làm — 03/12/2026; làm thêm: trang cửa hàng đọc danh mục/sản phẩm/khuyến mãi từ database — phần đọc của Bước 7–8)*
 - Mục tiêu: có đủ bảng của MVP với luật bảo vệ.
 - Công việc: viết migrations cho các bảng ở mục 6; luật RLS; danh mục 34 tỉnh/thành và phường/xã; dữ liệu mẫu ~30 sản phẩm có biến thể.
 - Kết quả: xem được bảng và dữ liệu trong Supabase.

@@ -2,13 +2,15 @@
 import { useLocale } from "next-intl";
 import { useDemo } from "./demo-store";
 import { findVariant, priceOfVariant, tx, variantLabel } from "./catalog";
+import { useCatalog } from "./catalog-context";
 
 export function useCartLines() {
   const demo = useDemo();
   const locale = useLocale() as "vi" | "en";
+  const cat = useCatalog();
   const lines = demo.cart
     .map((l) => {
-      const f = findVariant(l.variantId);
+      const f = findVariant(cat, l.variantId);
       if (!f) return null;
       const price = priceOfVariant(f.product, f.variant);
       return {

@@ -4,7 +4,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { useTranslations } from "next-intl";
 import { BadgeCheck, Banknote, ChevronRight, RotateCcw, Truck, Sparkles } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { products, storeSettings, activePromotionFor } from "@/mocks/data";
+import { storeSettings } from "@/mocks/data";
+import { getCatalog } from "@/features/catalog-server";
 import { getCategoryById, getProduct, relatedProducts, tx } from "@/features/catalog";
 import { formatVND, formatCompact } from "@/lib/money";
 import { formatDate } from "@/lib/date";
@@ -17,13 +18,9 @@ import { PhaseTag, Chip } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ShippingEstimator } from "@/components/shop/shipping-estimator";
 
-export function generateStaticParams() {
-  return products.filter((p) => p.status === "active").map((p) => ({ slug: p.slug }));
-}
-
 export async function generateMetadata({ params }: PageProps<"/[locale]/san-pham/[slug]">) {
   const { locale, slug } = await params;
-  const p = getProduct(slug);
+  const p = getProduct(await getCatalog(), slug);
   if (!p) return {};
   await getTranslations({ locale });
   return { title: tx(p, "name", locale), description: tx(p, "short_desc", locale), openGraph: { images: [p.images[0]] } };
@@ -35,10 +32,11 @@ export default function ProductPage({ params }: PageProps<"/[locale]/san-pham/[s
   const t = useTranslations("detail");
   const tc = useTranslations("common");
   const th = useTranslations("home");
-  const p = getProduct(slug);
+  const catalog = use(getCatalog());
+  const p = getProduct(catalog, slug);
   if (!p || p.status !== "active") notFound();
-  const cat = getCategoryById(p.category_id)!;
-  const promo = activePromotionFor(p);
+  const cat = getCategoryById(catalog, p.category_id);
+  const promo = p.promotion;
   const name = tx(p, "name", locale);
 
   return (
@@ -46,8 +44,12 @@ export default function ProductPage({ params }: PageProps<"/[locale]/san-pham/[s
       <nav aria-label={tc("breadcrumb")} className="mb-4 flex flex-wrap items-center gap-1 text-caption text-ink-subtle">
         <Link href="/" className="hover:text-primary">{tc("home")}</Link>
         <ChevronRight className="size-3.5" />
-        <Link href={`/danh-muc/${cat.slug}`} className="hover:text-primary">{tx(cat, "name", locale)}</Link>
-        <ChevronRight className="size-3.5" />
+        {cat && (
+          <>
+            <Link href={`/danh-muc/${cat.slug}`} className="hover:text-primary">{tx(cat, "name", locale)}</Link>
+            <ChevronRight className="size-3.5" />
+          </>
+        )}
         <span className="line-clamp-1 text-ink-muted">{name}</span>
       </nav>
 
@@ -120,7 +122,7 @@ export default function ProductPage({ params }: PageProps<"/[locale]/san-pham/[s
 
       <section className="mt-10">
         <h2 className="mb-4 text-h3 font-semibold">{t("related")}</h2>
-        <ProductRow products={relatedProducts(p, 10)} />
+        <ProductRow products={relatedProducts(catalog, p, 10)} />
       </section>
     </div>
   );

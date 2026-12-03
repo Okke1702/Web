@@ -2,10 +2,12 @@
 import * as React from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Plus, Pencil, Trash2 } from "lucide-react";
-import { categories as seed } from "@/mocks/data";
+import { categories as seed, products } from "@/mocks/data";
 import type { Category } from "@/mocks/types";
 import { useDemo } from "@/features/demo-store";
-import { tx, visibleProducts } from "@/features/catalog";
+import { tx } from "@/features/catalog";
+
+const visibleProducts = () => products.filter((p) => p.status === "active");
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/checkbox";
 import { Dialog, DialogContent } from "@/components/ui/dialog";

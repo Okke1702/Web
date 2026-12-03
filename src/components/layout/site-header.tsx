@@ -3,7 +3,8 @@ import * as React from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Heart, Menu, ShoppingCart, User, LogOut, Package, MapPin, Settings, LayoutDashboard, Truck } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
-import { categories, storeSettings } from "@/mocks/data";
+import { storeSettings } from "@/mocks/data";
+import { useCatalog } from "@/features/catalog-context";
 import { useDemo } from "@/features/demo-store";
 import { tx } from "@/features/catalog";
 import { formatVND } from "@/lib/money";
@@ -37,6 +38,7 @@ export function SiteHeader() {
   const locale = useLocale();
   const pathname = usePathname();
   const demo = useDemo();
+  const { categories } = useCatalog();
   const [scrolled, setScrolled] = React.useState(false);
 
   React.useEffect(() => {

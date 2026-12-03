@@ -3,8 +3,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { useTranslations } from "next-intl";
 import { ArrowRight, BadgeCheck, Banknote, RotateCcw, Truck, Zap, Sparkles } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { categories, promotions } from "@/mocks/data";
 import { searchProducts, visibleProducts, tx, isOnSale } from "@/features/catalog";
+import { getCatalog } from "@/features/catalog-server";
 import { ProductRow } from "@/components/shop/product-row";
 import { ProductGrid } from "@/components/shop/product-card";
 import { Countdown } from "@/components/shop/countdown";
@@ -20,14 +20,18 @@ export default function HomePage({ params }: PageProps<"/[locale]">) {
   const t = useTranslations("home");
   const tc = useTranslations("common");
 
-  const sale = visibleProducts().filter(isOnSale);
-  const best = searchProducts({ sort: "best" }).slice(0, 10);
-  const newest = searchProducts({ sort: "newest" }).slice(0, 10);
-  const top = searchProducts({ sort: "popular" }).filter((p) => p.rating_avg >= 4.7).slice(0, 10);
-  const flash = ["dep-quai-ngang-eva", "sac-du-phong-20000mah", "binh-nuoc-the-thao-1l", "son-duong-moi-mat-ong", "chuot-khong-day-im-lang"].map((s) => visibleProducts().find((p) => p.slug === s)!);
-  const forYou = visibleProducts().filter((_, i) => i % 4 === 1).slice(0, 5);
-  const saleEnds = promotions[0].ends_at;
-  const hero = ["ao-so-mi-linen-tay-dai", "noi-chien-khong-dau-5l", "ca-phe-rang-xay-da-lat"].map((s) => visibleProducts().find((p) => p.slug === s)!);
+  const cat = use(getCatalog());
+  const { categories } = cat;
+  const sale = visibleProducts(cat).filter(isOnSale);
+  const best = searchProducts(cat, { sort: "best" }).slice(0, 10);
+  const newest = searchProducts(cat, { sort: "newest" }).slice(0, 10);
+  const top = searchProducts(cat, { sort: "popular" }).filter((p) => p.rating_avg >= 4.7).slice(0, 10);
+  const flash = ["dep-quai-ngang-eva", "sac-du-phong-20000mah", "binh-nuoc-the-thao-1l", "son-duong-moi-mat-ong", "chuot-khong-day-im-lang"].map((s) => visibleProducts(cat).find((p) => p.slug === s)).filter((p) => !!p);
+  const forYou = visibleProducts(cat).filter((_, i) => i % 4 === 1).slice(0, 5);
+  const saleEnds = sale.map((p) => p.promotion!.ends_at).sort()[0];
+  const heroPicks = ["ao-so-mi-linen-tay-dai", "noi-chien-khong-dau-5l", "ca-phe-rang-xay-da-lat"].map((s) => visibleProducts(cat).find((p) => p.slug === s)).filter((p) => !!p);
+  // Nếu sản phẩm nổi bật bị ẩn/xóa thì lấy 3 sản phẩm bán chạy
+  const hero = heroPicks.length === 3 ? heroPicks : best.slice(0, 3);
 
   const benefits = [
     { icon: Truck, label: t("benefitShip") },
@@ -94,6 +98,7 @@ export default function HomePage({ params }: PageProps<"/[locale]">) {
       </section>
 
       {/* ĐANG KHUYẾN MÃI */}
+      {sale.length > 0 && (
       <section className="container-page">
         <div className="rounded-lg border border-danger/20 bg-surface p-4 md:p-6">
           <SectionHeader
@@ -104,6 +109,8 @@ export default function HomePage({ params }: PageProps<"/[locale]">) {
           <ProductRow products={sale} />
         </div>
       </section>
+
+      )}
 
       {/* FLASH SALE — V3 */}
       <section className="container-page" aria-describedby="flash-note">

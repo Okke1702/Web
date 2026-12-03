@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { Search, X } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
 import { searchProducts, tx, cardPrice } from "@/features/catalog";
+import { useCatalog } from "@/features/catalog-context";
 import { formatVND } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { POPULAR_SEARCHES } from "@/mocks/ui-samples";
@@ -15,13 +16,14 @@ export function SearchBox({ className }: { className?: string }) {
   const tc = useTranslations("common");
   const locale = useLocale();
   const router = useRouter();
+  const cat = useCatalog();
   const sp = useSearchParams();
   const [q, setQ] = React.useState(sp.get("q") ?? "");
   const [open, setOpen] = React.useState(false);
   const [active, setActive] = React.useState(-1);
   const id = React.useId();
 
-  const results = React.useMemo(() => (q.trim().length >= 2 ? searchProducts({ q, sort: "best" }).slice(0, 6) : []), [q]);
+  const results = React.useMemo(() => (q.trim().length >= 2 ? searchProducts(cat, { q, sort: "best" }).slice(0, 6) : []), [q, cat]);
 
   const submit = (value = q) => {
     const v = value.trim();

@@ -59,6 +59,9 @@ export interface ProductSpec { name_vi: string; name_en: string; value_vi: strin
 
 export type ProductStatus = "draft" | "active" | "hidden";
 
+/** Chương trình giá khuyến mãi đang chạy cho sản phẩm (tính sẵn khi tải dữ liệu). */
+export interface ActivePromotion { id: string; name: string; discount_type: "percent" | "fixed"; value: number; ends_at: string }
+
 export interface Product {
   id: string;
   category_id: string;
@@ -79,6 +82,7 @@ export interface Product {
   rating_avg: number;
   rating_count: number;
   created_at: string;
+  promotion?: ActivePromotion | null;
 }
 
 export interface Promotion {

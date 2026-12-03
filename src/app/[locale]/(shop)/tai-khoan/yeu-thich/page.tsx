@@ -4,6 +4,7 @@ import { Heart } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { useDemo } from "@/features/demo-store";
 import { getProductById } from "@/features/catalog";
+import { useCatalog } from "@/features/catalog-context";
 import { buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/common/states";
 import { PanelCard } from "@/components/shop/account-shell";
@@ -13,7 +14,8 @@ export default function WishlistPage() {
   const t = useTranslations("account");
   const tcart = useTranslations("cart");
   const demo = useDemo();
-  const items = demo.wishlist.map(getProductById).filter((p): p is NonNullable<typeof p> => !!p && p.status === "active");
+  const cat = useCatalog();
+  const items = demo.wishlist.map((id) => getProductById(cat, id)).filter((p): p is NonNullable<typeof p> => !!p && p.status === "active");
   return (
     <PanelCard title={`${t("wishlist")} (${items.length})`}>
       {items.length ? (

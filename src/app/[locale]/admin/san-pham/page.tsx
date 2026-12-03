@@ -6,7 +6,7 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { categories, products } from "@/mocks/data";
 import type { Product } from "@/mocks/types";
 import { useDemo } from "@/features/demo-store";
-import { cardPrice, getCategoryById, normalizeVi, totalStock, tx } from "@/features/catalog";
+import { cardPrice, normalizeVi, totalStock, tx } from "@/features/catalog";
 import { formatVND, formatCompact } from "@/lib/money";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Chip } from "@/components/ui/badge";
@@ -49,7 +49,7 @@ export default function AdminProducts() {
         </span>
       ),
     },
-    { key: "cat", header: t("category"), cell: (p) => <span className="text-ink-muted">{tx(getCategoryById(p.category_id)!, "name", locale)}</span>, sort: (p) => p.category_id, hideOnMobile: true },
+    { key: "cat", header: t("category"), cell: (p) => <span className="text-ink-muted">{tx(categories.find((c) => c.id === p.category_id)!, "name", locale)}</span>, sort: (p) => p.category_id, hideOnMobile: true },
     { key: "price", header: t("price"), align: "right", sort: (p) => cardPrice(p).price, cell: (p) => <span className="tabular-nums">{formatVND(p.variants[0].price)}</span> },
     { key: "stock", header: t("stock"), align: "right", sort: (p) => totalStock(p), cell: (p) => { const s = totalStock(p); return s === 0 ? <Chip tone="danger">{t("stockOut")}</Chip> : s <= 5 ? <Chip tone="warning">{s} · {t("stockLow")}</Chip> : <span className="tabular-nums">{s}</span>; } },
     { key: "sold", header: t("sold"), align: "right", sort: (p) => p.sold_count, cell: (p) => <span className="tabular-nums text-ink-muted">{formatCompact(p.sold_count, locale)}</span>, hideOnMobile: true },

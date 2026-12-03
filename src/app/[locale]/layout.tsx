@@ -4,6 +4,8 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { Providers } from "@/components/providers";
+import { getCatalog } from "@/features/catalog-server";
+import { CatalogProvider } from "@/features/catalog-context";
 import { themeInitScript } from "@/components/common/theme";
 import "../globals.css";
 
@@ -31,7 +33,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
-  const messages = await getMessages({ locale });
+  const [messages, catalog] = await Promise.all([getMessages({ locale }), getCatalog()]);
   return (
     <html lang={locale} suppressHydrationWarning>
       <head>
@@ -39,7 +41,9 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
       </head>
       <body className="min-h-dvh bg-bg text-ink antialiased">
         <NextIntlClientProvider locale={locale} messages={messages} timeZone="Asia/Ho_Chi_Minh">
-          <Providers>{children}</Providers>
+          <CatalogProvider value={catalog}>
+            <Providers>{children}</Providers>
+          </CatalogProvider>
         </NextIntlClientProvider>
       </body>
     </html>

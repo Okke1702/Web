@@ -4,7 +4,8 @@
  * Lưu trong trình duyệt (localStorage). Sẽ được thay bằng Supabase ở các bước sau.
  */
 import * as React from "react";
-import { customers, orders as seedOrders, staffMembers } from "@/mocks/data";
+import { customers, orders as seedOrders, staffMembers, prdId } from "@/mocks/data";
+import { uid } from "@/mocks/uid";
 import type { Order, OrderStatus, PaymentStatus, Profile } from "@/mocks/types";
 
 export type DemoRole = "guest" | "customer" | "staff" | "admin";
@@ -26,11 +27,11 @@ const DEFAULT: State = {
   role: "customer",
   customerId: "cus-01",
   cart: [
-    { variantId: "prd-021-v1", qty: 1, selected: true },
-    { variantId: "prd-012-v1", qty: 2, selected: true },
-    { variantId: "prd-031-v1", qty: 1, selected: false },
+    { variantId: uid("prd-021-v1"), qty: 1, selected: true },
+    { variantId: uid("prd-012-v1"), qty: 2, selected: true },
+    { variantId: uid("prd-031-v1"), qty: 1, selected: false },
   ],
-  wishlist: ["prd-008", "prd-026", "prd-011", "prd-036"],
+  wishlist: [8, 26, 11, 36].map(prdId),
   placedOrders: [],
   orderPatches: {},
   readNotifs: [],
@@ -38,7 +39,7 @@ const DEFAULT: State = {
   reviewHidden: {},
 };
 
-const KEY = "nhasam-demo-v1";
+const KEY = "nhasam-demo-v2"; // đổi khi ID sản phẩm đổi sang dạng UUID
 
 interface Ctx extends State {
   ready: boolean;

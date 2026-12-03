@@ -2,9 +2,9 @@
 import * as React from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { EyeOff, Eye, MessageSquareReply, Store } from "lucide-react";
-import { customers, reviews as seed } from "@/mocks/data";
+import { customers, products, reviews as seed } from "@/mocks/data";
 import { useDemo } from "@/features/demo-store";
-import { getProductById, tx } from "@/features/catalog";
+import { tx } from "@/features/catalog";
 import { formatDate } from "@/lib/date";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -44,7 +44,7 @@ export default function ReviewsAdmin() {
       {list.length === 0 ? <div className="rounded-md border border-border bg-surface"><EmptyState compact icon={MessageSquare} title={tt("noMatch")} /></div> : (
         <ul className="space-y-3">
           {list.map((r) => {
-            const p = getProductById(r.product_id)!;
+            const p = products.find((x) => x.id === r.product_id)!;
             const u = customers.find((c) => c.id === r.user_id)!;
             const h = hidden(r.id, r.is_hidden);
             return (

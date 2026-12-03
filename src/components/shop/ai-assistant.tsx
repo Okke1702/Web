@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Send, Sparkles, X } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { getProduct, cardPrice, tx } from "@/features/catalog";
+import { useCatalog } from "@/features/catalog-context";
 import { formatVND } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { PhaseTag } from "@/components/ui/badge";
@@ -18,8 +19,9 @@ export function AiAssistant() {
   const tl = useTranslations("listing");
   const locale = useLocale();
   const [open, setOpen] = React.useState(false);
-  const picks = ["binh-giu-nhiet-750ml", "tra-o-long-bao-loc", "kem-chong-nang-spf50"].map((s) => getProduct(s)!);
-  const cmp = ["tai-nghe-bluetooth-chong-on", "loa-bluetooth-mini"].map((s) => getProduct(s)!);
+  const cat = useCatalog();
+  const picks = ["binh-giu-nhiet-750ml", "tra-o-long-bao-loc", "kem-chong-nang-spf50"].map((s) => getProduct(cat, s)).filter((p) => !!p);
+  const cmp = ["tai-nghe-bluetooth-chong-on", "loa-bluetooth-mini"].map((s) => getProduct(cat, s)).filter((p) => !!p);
 
   return (
     <>

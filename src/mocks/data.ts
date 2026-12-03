@@ -9,6 +9,12 @@ import type {
   Review, ShippingZone, Ward,
 } from "./types";
 import { SEED_PRODUCTS } from "./seed-products";
+import { uid } from "./uid";
+
+/** ID cố định: dùng chung giữa dữ liệu giả và supabase/seed.sql */
+export const catId = (slug: string) => uid(`cat-${slug}`);
+export const prdKey = (n: number) => `prd-${String(n).padStart(3, "0")}`;
+export const prdId = (n: number) => uid(prdKey(n));
 
 export const MOCK_NOW = "2026-12-03T10:00:00+07:00";
 const NOW = new Date(MOCK_NOW).getTime();
@@ -72,7 +78,7 @@ export const categories: Category[] = [
   ["lam-dep", "Làm đẹp", "Beauty", "Flower2"],
   ["the-thao", "Thể thao & Dã ngoại", "Sports & Outdoors", "Dumbbell"],
 ].map(([slug, vi, en, icon], i) => ({
-  id: `cat-${slug}`,
+  id: catId(slug),
   parent_id: null,
   name_vi: vi,
   name_en: en,
@@ -90,12 +96,13 @@ function cartesian<T>(lists: T[][]): T[][] {
 }
 
 export const products: Product[] = SEED_PRODUCTS.map((s, pi) => {
-  const id = `prd-${String(pi + 1).padStart(3, "0")}`;
+  const key = prdKey(pi + 1);
+  const id = uid(key);
   const options: ProductOption[] = s.options.map((o, oi) => ({
-    id: `${id}-o${oi + 1}`,
+    id: uid(`${key}-o${oi + 1}`),
     name_vi: o.vi,
     name_en: o.en,
-    values: o.values.map((v, vi) => ({ id: `${id}-o${oi + 1}-v${vi + 1}`, value_vi: v[0], value_en: v[1] })),
+    values: o.values.map((v, vi) => ({ id: uid(`${key}-o${oi + 1}-v${vi + 1}`), value_vi: v[0], value_en: v[1] })),
   }));
   const combos = options.length ? cartesian(options.map((o) => o.values.map((v, vi) => ({ v, delta: s.options[options.indexOf(o)].values[vi][2] ?? 0 })))) : [[]];
   const variants: ProductVariant[] = combos.map((combo, ci) => {
@@ -103,7 +110,7 @@ export const products: Product[] = SEED_PRODUCTS.map((s, pi) => {
     const r = rand();
     const stock = r < 0.08 ? 0 : r < 0.2 ? int(1, 4) : int(8, 120);
     return {
-      id: `${id}-v${ci + 1}`,
+      id: uid(`${key}-v${ci + 1}`),
       product_id: id,
       sku: `${s.key.split("-").map((w) => w[0]).join("").toUpperCase().slice(0, 5)}-${String(ci + 1).padStart(2, "0")}`,
       option_value_ids: combo.map((c) => c.v.id),
@@ -123,7 +130,7 @@ export const products: Product[] = SEED_PRODUCTS.map((s, pi) => {
   const desc_en = `${s.short_en}\n\nThe ${s.en.toLowerCase()} by ${s.brand} is picked for everyday use. Every item is checked before packing and ships with a sales receipt.\n\nCare: keep in a cool, dry place away from direct sunlight.`;
   return {
     id,
-    category_id: `cat-${s.cat}`,
+    category_id: catId(s.cat),
     name_vi: s.vi,
     name_en: s.en,
     slug: s.key,
@@ -149,28 +156,28 @@ export const products: Product[] = SEED_PRODUCTS.map((s, pi) => {
 // ---------------------------------------------------------------------------
 export const promotions: Promotion[] = [
   {
-    id: "promo-1", name: "Sale cuối năm – Thời trang giảm 20%", discount_type: "percent", value: 20,
+    id: uid("promo-1"), name: "Sale cuối năm – Thời trang giảm 20%", discount_type: "percent", value: 20,
     starts_at: "2026-12-01T00:00:00+07:00", ends_at: "2026-12-31T23:59:00+07:00", is_active: true,
-    product_ids: [], category_ids: ["cat-thoi-trang"],
+    product_ids: [], category_ids: [catId("thoi-trang")],
   },
   {
-    id: "promo-2", name: "Giá sốc đồ gia dụng & điện tử", discount_type: "fixed", value: 50000,
+    id: uid("promo-2"), name: "Giá sốc đồ gia dụng & điện tử", discount_type: "fixed", value: 50000,
     starts_at: "2026-11-25T00:00:00+07:00", ends_at: "2026-12-10T23:59:00+07:00", is_active: true,
-    product_ids: ["prd-011", "prd-012", "prd-014", "prd-026", "prd-027"], category_ids: [],
+    product_ids: [11, 12, 14, 26, 27].map(prdId), category_ids: [],
   },
   {
-    id: "promo-3", name: "Tết Bính Ngọ – Thực phẩm khô", discount_type: "percent", value: 15,
+    id: uid("promo-3"), name: "Tết Bính Ngọ – Thực phẩm khô", discount_type: "percent", value: 15,
     starts_at: "2027-01-20T00:00:00+07:00", ends_at: "2027-02-10T23:59:00+07:00", is_active: true,
-    product_ids: [], category_ids: ["cat-thuc-pham"],
+    product_ids: [], category_ids: [catId("thuc-pham")],
   },
 ];
 
 export const coupons: Coupon[] = [
-  { id: "cp-1", code: "CHAOBAN", type: "fixed", value: 30000, max_discount: null, min_order_amount: 200000, starts_at: "2026-01-01T00:00:00+07:00", ends_at: "2026-12-31T23:59:00+07:00", usage_limit: null, used_count: 412, is_active: true, description_vi: "Giảm 30.000đ cho đơn từ 200.000đ", description_en: "30,000₫ off orders from 200,000₫" },
-  { id: "cp-2", code: "GIAM10", type: "percent", value: 10, max_discount: 50000, min_order_amount: 300000, starts_at: "2026-12-01T00:00:00+07:00", ends_at: "2026-12-15T23:59:00+07:00", usage_limit: 500, used_count: 188, is_active: true, description_vi: "Giảm 10% tối đa 50.000đ cho đơn từ 300.000đ", description_en: "10% off (max 50,000₫) on orders from 300,000₫" },
-  { id: "cp-3", code: "FREESHIP", type: "free_shipping", value: 0, max_discount: null, min_order_amount: 150000, starts_at: "2026-11-01T00:00:00+07:00", ends_at: "2026-12-31T23:59:00+07:00", usage_limit: 1000, used_count: 640, is_active: true, description_vi: "Miễn phí vận chuyển cho đơn từ 150.000đ", description_en: "Free shipping on orders from 150,000₫" },
-  { id: "cp-4", code: "BLACKFRIDAY", type: "percent", value: 25, max_discount: 100000, min_order_amount: 500000, starts_at: "2026-11-27T00:00:00+07:00", ends_at: "2026-11-30T23:59:00+07:00", usage_limit: 300, used_count: 300, is_active: false, description_vi: "Đã kết thúc", description_en: "Ended" },
-  { id: "cp-5", code: "TET2027", type: "fixed", value: 50000, max_discount: null, min_order_amount: 400000, starts_at: "2027-01-15T00:00:00+07:00", ends_at: "2027-02-15T23:59:00+07:00", usage_limit: 800, used_count: 0, is_active: true, description_vi: "Sắp diễn ra", description_en: "Upcoming" },
+  { id: uid("cp-1"), code: "CHAOBAN", type: "fixed", value: 30000, max_discount: null, min_order_amount: 200000, starts_at: "2026-01-01T00:00:00+07:00", ends_at: "2026-12-31T23:59:00+07:00", usage_limit: null, used_count: 412, is_active: true, description_vi: "Giảm 30.000đ cho đơn từ 200.000đ", description_en: "30,000₫ off orders from 200,000₫" },
+  { id: uid("cp-2"), code: "GIAM10", type: "percent", value: 10, max_discount: 50000, min_order_amount: 300000, starts_at: "2026-12-01T00:00:00+07:00", ends_at: "2026-12-15T23:59:00+07:00", usage_limit: 500, used_count: 188, is_active: true, description_vi: "Giảm 10% tối đa 50.000đ cho đơn từ 300.000đ", description_en: "10% off (max 50,000₫) on orders from 300,000₫" },
+  { id: uid("cp-3"), code: "FREESHIP", type: "free_shipping", value: 0, max_discount: null, min_order_amount: 150000, starts_at: "2026-11-01T00:00:00+07:00", ends_at: "2026-12-31T23:59:00+07:00", usage_limit: 1000, used_count: 640, is_active: true, description_vi: "Miễn phí vận chuyển cho đơn từ 150.000đ", description_en: "Free shipping on orders from 150,000₫" },
+  { id: uid("cp-4"), code: "BLACKFRIDAY", type: "percent", value: 25, max_discount: 100000, min_order_amount: 500000, starts_at: "2026-11-27T00:00:00+07:00", ends_at: "2026-11-30T23:59:00+07:00", usage_limit: 300, used_count: 300, is_active: false, description_vi: "Đã kết thúc", description_en: "Ended" },
+  { id: uid("cp-5"), code: "TET2027", type: "fixed", value: 50000, max_discount: null, min_order_amount: 400000, starts_at: "2027-01-15T00:00:00+07:00", ends_at: "2027-02-15T23:59:00+07:00", usage_limit: 800, used_count: 0, is_active: true, description_vi: "Sắp diễn ra", description_en: "Upcoming" },
 ];
 
 // ---------------------------------------------------------------------------
@@ -178,10 +185,10 @@ export const coupons: Coupon[] = [
 // ---------------------------------------------------------------------------
 const zoneOf = (names: string[]) => names.map(provinceCode);
 export const shippingZones: ShippingZone[] = [
-  { id: "zone-1", name_vi: "Nội thành TP. Hồ Chí Minh", name_en: "Ho Chi Minh City", fee: 20000, province_codes: zoneOf(["TP. Hồ Chí Minh"]) },
-  { id: "zone-2", name_vi: "Miền Nam lân cận", name_en: "Southern provinces", fee: 30000, province_codes: zoneOf(["Đồng Nai", "Tây Ninh", "Vĩnh Long", "Đồng Tháp", "Cần Thơ", "An Giang", "Cà Mau", "Lâm Đồng"]) },
-  { id: "zone-3", name_vi: "Miền Trung & Tây Nguyên", name_en: "Central & Highlands", fee: 35000, province_codes: zoneOf(["Đà Nẵng", "Huế", "Quảng Trị", "Quảng Ngãi", "Gia Lai", "Khánh Hòa", "Đắk Lắk", "Hà Tĩnh", "Nghệ An", "Thanh Hóa"]) },
-  { id: "zone-4", name_vi: "Miền Bắc & các tỉnh còn lại", name_en: "North & other provinces", fee: 40000, province_codes: provinces.map((p) => p.code).filter((c) => !["TP. Hồ Chí Minh", "Đồng Nai", "Tây Ninh", "Vĩnh Long", "Đồng Tháp", "Cần Thơ", "An Giang", "Cà Mau", "Lâm Đồng", "Đà Nẵng", "Huế", "Quảng Trị", "Quảng Ngãi", "Gia Lai", "Khánh Hòa", "Đắk Lắk", "Hà Tĩnh", "Nghệ An", "Thanh Hóa"].map(provinceCode).includes(c)) },
+  { id: uid("zone-1"), name_vi: "Nội thành TP. Hồ Chí Minh", name_en: "Ho Chi Minh City", fee: 20000, province_codes: zoneOf(["TP. Hồ Chí Minh"]) },
+  { id: uid("zone-2"), name_vi: "Miền Nam lân cận", name_en: "Southern provinces", fee: 30000, province_codes: zoneOf(["Đồng Nai", "Tây Ninh", "Vĩnh Long", "Đồng Tháp", "Cần Thơ", "An Giang", "Cà Mau", "Lâm Đồng"]) },
+  { id: uid("zone-3"), name_vi: "Miền Trung & Tây Nguyên", name_en: "Central & Highlands", fee: 35000, province_codes: zoneOf(["Đà Nẵng", "Huế", "Quảng Trị", "Quảng Ngãi", "Gia Lai", "Khánh Hòa", "Đắk Lắk", "Hà Tĩnh", "Nghệ An", "Thanh Hóa"]) },
+  { id: uid("zone-4"), name_vi: "Miền Bắc & các tỉnh còn lại", name_en: "North & other provinces", fee: 40000, province_codes: provinces.map((p) => p.code).filter((c) => !["TP. Hồ Chí Minh", "Đồng Nai", "Tây Ninh", "Vĩnh Long", "Đồng Tháp", "Cần Thơ", "An Giang", "Cà Mau", "Lâm Đồng", "Đà Nẵng", "Huế", "Quảng Trị", "Quảng Ngãi", "Gia Lai", "Khánh Hòa", "Đắk Lắk", "Hà Tĩnh", "Nghệ An", "Thanh Hóa"].map(provinceCode).includes(c)) },
 ];
 
 // ---------------------------------------------------------------------------
