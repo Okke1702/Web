@@ -1,7 +1,7 @@
 "use client";
 import * as React from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Eye, Heart, ShoppingCart } from "lucide-react";
+import { Eye, Heart, ShoppingCart, Star } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import type { Product } from "@/mocks/types";
 import { MOCK_NOW } from "@/mocks/data";
@@ -94,7 +94,7 @@ export function ProductCard({ product: p, priority }: { product: Product; priori
           {p.rating_count ? (
             <span className="inline-flex items-center gap-1" aria-label={t("rating", { rating: p.rating_avg })}>
               <Stars value={p.rating_avg} className="hidden sm:inline-flex" />
-              <Stars value={1} className="sm:hidden [&_svg:not(:first-child)]:hidden" />
+              <Star className="size-3 fill-rating text-rating sm:hidden" aria-hidden />
               <span className="tabular-nums">{p.rating_avg.toFixed(1)}</span>
             </span>
           ) : (

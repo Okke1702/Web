@@ -45,6 +45,7 @@ export function SectionHeader({ title, action, eyebrow }: { title: string; actio
 }
 
 export function Stars({ value, size = "sm", className }: { value: number; size?: "sm" | "md" | "lg"; className?: string }) {
+  const uid = React.useId();
   const px = { sm: 12, md: 16, lg: 20 }[size];
   return (
     <span className={cn("inline-flex items-center gap-0.5", className)} aria-hidden>
@@ -53,13 +54,13 @@ export function Stars({ value, size = "sm", className }: { value: number; size?:
         return (
           <svg key={i} width={px} height={px} viewBox="0 0 20 20" className="shrink-0">
             <defs>
-              <linearGradient id={`st-${i}-${Math.round(fill * 100)}`}>
+              <linearGradient id={`${uid}-${i}`}>
                 <stop offset={`${fill * 100}%`} stopColor="var(--rating)" />
                 <stop offset={`${fill * 100}%`} stopColor="var(--border-strong)" />
               </linearGradient>
             </defs>
             <path
-              fill={`url(#st-${i}-${Math.round(fill * 100)})`}
+              fill={`url(#${uid}-${i})`}
               d="M10 1.6l2.5 5.3 5.8.7-4.3 4 1.1 5.7L10 14.5l-5.1 2.8 1.1-5.7-4.3-4 5.8-.7z"
             />
           </svg>
