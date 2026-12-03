@@ -1,26 +1,172 @@
 @import "tailwindcss";
+@import "@fontsource/be-vietnam-pro/400.css";
+@import "@fontsource/be-vietnam-pro/500.css";
+@import "@fontsource/be-vietnam-pro/600.css";
+@import "@fontsource/be-vietnam-pro/700.css";
 
+/* Chế độ tối bật bằng class "dark" trên thẻ <html> */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+  DESIGN TOKENS — nguồn gốc: design/tokens.json
+  Không tự đặt màu/cỡ chữ mới trong component; thêm token ở đây nếu thật cần.
+*/
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-muted: #f8fafc;
+  --surface-sunken: #f1f5f9;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --ink: #0f172a;
+  --ink-muted: #475569;
+  --ink-subtle: #64748b;
+
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-soft: #eff6ff;
+  --primary-ink: #1e40af;
+  --on-primary: #ffffff;
+
+  --success: #16a34a;
+  --success-soft: #f0fdf4;
+  --success-ink: #15803d;
+  --warning: #f59e0b;
+  --warning-soft: #fffbeb;
+  --warning-ink: #b45309;
+  --danger: #ef4444;
+  --danger-soft: #fef2f2;
+  --danger-ink: #dc2626;
+  --ai: #7c3aed;
+  --ai-soft: #f5f3ff;
+  --ai-ink: #6d28d9;
+  --rating: #f59e0b;
+
+  --shadow-raise: 0 8px 24px -12px rgb(15 23 42 / 0.18);
+  --shadow-pop: 0 16px 40px -16px rgb(15 23 42 / 0.28);
+}
+
+.dark {
+  --bg: #0b1220;
+  --surface: #111a2e;
+  --surface-muted: #0f1729;
+  --surface-sunken: #16213a;
+  --border: #24324d;
+  --border-strong: #33445f;
+  --ink: #e2e8f0;
+  --ink-muted: #a6b3c7;
+  --ink-subtle: #8a99b0;
+
+  --primary: #3b82f6;
+  --primary-hover: #60a5fa;
+  --primary-soft: #172554;
+  --primary-ink: #93c5fd;
+  --on-primary: #ffffff;
+
+  --success-soft: #0f2a1c;
+  --success-ink: #4ade80;
+  --warning-soft: #2e2208;
+  --warning-ink: #fbbf24;
+  --danger-soft: #2f1215;
+  --danger-ink: #f87171;
+  --ai-soft: #24164a;
+  --ai-ink: #c4b5fd;
+
+  --shadow-raise: 0 8px 24px -12px rgb(0 0 0 / 0.6);
+  --shadow-pop: 0 16px 40px -16px rgb(0 0 0 / 0.7);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --font-sans: "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-subtle: var(--ink-subtle);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-ink: var(--primary-ink);
+  --color-on-primary: var(--on-primary);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-ink: var(--success-ink);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-ink: var(--warning-ink);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-ink: var(--danger-ink);
+  --color-ai: var(--ai);
+  --color-ai-soft: var(--ai-soft);
+  --color-ai-ink: var(--ai-ink);
+  --color-rating: var(--rating);
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+  --text-small: 14px;
+  --text-small--line-height: 20px;
+  --text-body: 16px;
+  --text-body--line-height: 24px;
+  --text-h4: 18px;
+  --text-h4--line-height: 26px;
+  --text-h3: 20px;
+  --text-h3--line-height: 28px;
+  --text-h2: 24px;
+  --text-h2--line-height: 32px;
+  --text-h1: 30px;
+  --text-h1--line-height: 38px;
+  --text-display: 40px;
+  --text-display--line-height: 48px;
+
+  --shadow-raise: var(--shadow-raise);
+  --shadow-pop: var(--shadow-pop);
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-pop: pop 200ms var(--ease-out);
+  --animate-fade-up: fade-up 200ms var(--ease-out);
+  --animate-shimmer: shimmer 1.4s linear infinite;
+
+  @keyframes pop {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.25); }
+    100% { transform: scale(1); }
+  }
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes shimmer {
+    from { background-position: -400px 0; }
+    to { background-position: 400px 0; }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  html { background: var(--bg); color: var(--ink); -webkit-tap-highlight-color: transparent; }
+  body { font-family: var(--font-sans); font-size: 16px; line-height: 24px; }
+  :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 6px; }
+  ::selection { background: var(--primary-soft); color: var(--ink); }
+  input, select, textarea, button { font: inherit; }
+}
+
+@layer utilities {
+  .container-page { width: 100%; max-width: 1280px; margin-inline: auto; padding-inline: 16px; }
+  @media (min-width: 768px) { .container-page { padding-inline: 24px; } }
+  .scrollbar-none { scrollbar-width: none; }
+  .scrollbar-none::-webkit-scrollbar { display: none; }
+  .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
 }
