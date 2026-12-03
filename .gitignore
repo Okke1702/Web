@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# File mẫu biến môi trường (không chứa giá trị thật) được phép lưu
+!.env.example
